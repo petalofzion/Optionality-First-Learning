@@ -1,0 +1,45 @@
+seeds: [0, 1, 2]
+steps: 80000
+log_interval: 4000
+
+agent:
+  algo: "ppo"
+  learning_rate: 3.0e-4
+  batch_size: 1024
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  policy: "MlpPolicy"
+
+intrinsic:
+  reachability_weight: 1.0
+  affordance_weight: 1.0
+  influence_weight: 0.0
+  info_gain_weight: 0.2
+  reachability_horizon: 6
+  counterfactual_samples: 1
+
+coverage:
+  scale: 0.01
+
+pretrain_env:
+  id: "MiniGrid-Optionarium-v0"
+
+zero_shot:
+  tasks:
+    - name: "ZS1-GoalRoom"
+      id: "MiniGrid-OptionariumGoalRoom-v0"
+      episodes: 5
+    - name: "ZS2-Artifact"
+      id: "MiniGrid-OptionariumArtifact-v0"
+      episodes: 5
+    - name: "ZS3-Tokens"
+      id: "MiniGrid-OptionariumTokens-v0"
+      episodes: 5
+    - name: "ZS4-Bridge"
+      id: "MiniGrid-OptionariumBridge-v0"
+      episodes: 5
+  use_intrinsic: false
+
+logging:
+  output_dir: "logs/ofl_xs"

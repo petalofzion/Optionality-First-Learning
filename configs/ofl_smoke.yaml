@@ -1,0 +1,38 @@
+# Default smoke-test configuration for OFL GridCraft experiments.
+seeds: [0]
+steps: 30000
+rollout_horizon: 64
+log_interval: 2000
+checkpoint_interval: null
+
+agent:
+  algo: "ppo"
+  learning_rate: 3.0e-4
+  batch_size: 2048
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+intrinsic:
+  reachability_weight: 1.0
+  affordance_weight: 1.0
+  influence_weight: 0.5
+  info_gain_weight: 0.2
+  reachability_horizon: 4
+  counterfactual_samples: 1
+
+env:
+  name: "GridCraft-v0"
+  grid_size: 10
+  max_steps: 128
+  partial_obs: false
+  crafting_recipes:
+    - ["wood", "iron", "lever"]
+    - ["lever", "panel", "key"]
+    - ["key", "door", "open_door"]
+
+logging:
+  project: "ofl-gridworld"
+  output_dir: "logs/smoke"
+  save_replay: false
+

@@ -1,0 +1,227 @@
+seeds:
+- 0
+- 1
+- 2
+phases:
+  pretrain:
+    steps: 60000
+  finetune:
+    steps: 60000
+pretrain_env:
+  id: MiniGrid-Optionarium-v0
+  kwargs:
+    size: 13
+    max_steps: 180
+    energy_budget: 160
+    action_slip: 0.05
+    size_range:
+    - 11
+    - 15
+    layout_variants:
+    - baseline
+    - offset
+    - branch
+    gate_density: 0.6
+    tool_chain_depth: 3
+    distractor_density: 0.12
+zero_shot:
+  tasks:
+  - name: Base
+    id: MiniGrid-OptionariumGoalRoom-v0
+    episodes: 10
+    kwargs:
+      size_range: &id001
+      - 11
+      - 15
+      layout_variants: &id002
+      - baseline
+      - offset
+      - branch
+      gate_density: 0.6
+      tool_chain_depth: 3
+      distractor_density: 0.12
+      action_slip: 0.05
+  - name: ZS1-Bridge
+    id: MiniGrid-OptionariumBridge-v0
+    episodes: 10
+    kwargs:
+      size_range: *id001
+      layout_variants: *id002
+      gate_density: 0.6
+      tool_chain_depth: 3
+      distractor_density: 0.12
+      action_slip: 0.05
+  - name: ZS2-Battery
+    id: MiniGrid-OptionariumBattery-v0
+    episodes: 10
+    kwargs:
+      size_range: *id001
+      layout_variants: *id002
+      gate_density: 0.6
+      tool_chain_depth: 3
+      distractor_density: 0.12
+      action_slip: 0.05
+  - name: ZS3-Distractor
+    id: MiniGrid-OptionariumDistractor-v0
+    episodes: 10
+    kwargs:
+      size_range: *id001
+      layout_variants: *id002
+      gate_density: 0.6
+      tool_chain_depth: 3
+      distractor_density: 0.25
+      action_slip: 0.05
+intrinsic_defaults:
+  reachability_weight: 1.0
+  affordance_weight: 1.0
+  influence_weight: 0.2
+  info_gain_weight: 0.2
+  reachability_horizon: 6
+  counterfactual_samples: 4
+  normalize_components: true
+  normalization_alpha: 0.01
+  target_scale: 1.0
+  clip_range: 5.0
+  coordination_window: 512
+  coordination_min_samples: 64
+  coordination_ema_beta: 0.98
+  coordination_slope_threshold: 0.002
+  coordination_cusum_threshold: 0.05
+  coordination_cusum_drift: 0.001
+  coordination_cusum_mad_coeff: 0.1
+  coordination_rho_threshold: 0.1
+  coordination_persistence_steps: 128
+  coordination_bootstrap_samples: 1000
+  coordination_bootstrap_confidence: 0.95
+  coordination_lomo_stride: 50
+coverage_defaults:
+  scale: 0.01
+rnd_defaults:
+  hidden_dim: 128
+  learning_rate: 0.0005
+  target_scale: 1.0
+  clip_range: 5.0
+  normalization_alpha: 0.01
+icm_defaults:
+  hidden_dim: 128
+  feature_dim: 64
+  inverse_lr: 0.001
+  forward_lr: 0.001
+  forward_scale: 0.5
+  inverse_scale: 0.5
+  target_scale: 1.0
+  clip_range: 5.0
+  normalization_alpha: 0.01
+entropy_defaults:
+  latent_dim: 64
+  encoder_hidden: 128
+  target_scale: 1.0
+  clip_range: 5.0
+  normalization_alpha: 0.01
+  k: 5
+knn_defaults:
+  latent_dim: 64
+  k: 6
+  scale: 0.1
+logging:
+  log_interval: 4000
+  output_dir: logs/ofl_fair_xs
+schedule_defaults:
+  enabled: true
+  freeze_steps: 5000
+  entropy_boost_scale: 1.5
+  entropy_boost_steps: 2000
+  min_click_interval: 3000
+  backoff_steps: 4000
+  backoff_scale: 0.5
+agent:
+  policy: MlpPolicy
+  learning_rate: 0.0003
+  batch_size: 1024
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+variants:
+  ofl:
+    type: ofl
+  iofl:
+    type: ofl
+    intrinsic:
+      synergy_weight: 0.1
+      synergy_smoothing: 0.15
+      synergy_clip: 2.0
+      counterfactual_samples: 4
+      influence_weight: 0.3
+  ofl_no_afford:
+    type: ofl
+    intrinsic:
+      affordance_weight: 0.0
+  ofl_reach_only:
+    type: ofl
+    intrinsic:
+      affordance_weight: 0.0
+      influence_weight: 0.0
+      info_gain_weight: 0.0
+  ofl_no_di:
+    type: ofl
+    intrinsic:
+      influence_weight: 0.0
+  coverage_count:
+    type: coverage_count
+  coverage_ose:
+    type: coverage_ose
+    intrinsic:
+      affordance_weight: 0.0
+      influence_weight: 0.0
+      info_gain_weight: 0.0
+  coverage_knn:
+    type: coverage_knn
+    knn: {}
+  entropy:
+    type: entropy
+    entropy: {}
+  icm:
+    type: icm
+    icm: {}
+  rnd:
+    type: rnd
+  go_explore:
+    type: coverage_count
+    go_explore:
+      enabled: true
+      archive_prob: 0.3
+      frontier_visits: 2
+      mode: policy
+      return_budget: 400
+      epsilon: 0.1
+    coverage:
+      scale: 0.01
+  sparse:
+    type: sparse
+constraint_levels:
+- name: low
+  env_overrides:
+    kwargs:
+      gate_density: 0.35
+      tool_chain_depth: 2
+      distractor_density: 0.08
+  schedule:
+    freeze_steps: 4000
+    entropy_boost_scale: 1.4
+    entropy_boost_steps: 2000
+- name: medium
+  env_overrides:
+    kwargs:
+      gate_density: 0.55
+      tool_chain_depth: 3
+      distractor_density: 0.12
+  schedule: {}
+- name: high
+  env_overrides:
+    kwargs:
+      gate_density: 0.8
+      tool_chain_depth: 4
+      distractor_density: 0.2
+  schedule:
+    backoff_scale: 0.4
+    min_click_interval: 2500
